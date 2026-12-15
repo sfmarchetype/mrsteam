@@ -1,0 +1,88 @@
+{
+  "pluginAlias": "MrSteam",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Unofficial plugin for Mr. Steam iSteamX generators. It signs in to Mr. Steam's cloud with your Mr. Steam app login (there is no local control). Only start steam remotely when you know the room is empty and the door is closed.",
+  "footerDisplay": "Each status check briefly takes the wall control off the cloud for a couple of seconds (the steam itself isn't affected), so keep the poll interval at 60 seconds or more.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Mr. Steam",
+        "required": true
+      },
+      "email": {
+        "title": "Mr. Steam app email",
+        "type": "string",
+        "format": "email",
+        "required": true
+      },
+      "password": {
+        "title": "Mr. Steam app password",
+        "type": "string",
+        "required": true,
+        "x-schema-form": { "type": "password" }
+      },
+      "modelNumber": {
+        "title": "Model number",
+        "type": "string",
+        "default": "SU-70",
+        "description": "Used to find your generator on the account. Leave as SU-70 unless no generator is found."
+      },
+      "accessoryType": {
+        "title": "Show steam in Home as",
+        "type": "string",
+        "default": "shower",
+        "oneOf": [
+          { "title": "Shower (shows time remaining)", "enum": ["shower"] },
+          { "title": "Switch", "enum": ["switch"] }
+        ]
+      },
+      "defaultProgram": {
+        "title": "Program to start with",
+        "type": "string",
+        "placeholder": "default",
+        "description": "Name of a program saved in the Mr. Steam app (e.g. default or 25@45). Blank uses the last-selected program."
+      },
+      "programSwitches": {
+        "title": "Add a switch for each saved program",
+        "type": "boolean",
+        "default": false
+      },
+      "roomTemperatureSensor": {
+        "title": "Show steam room temperature",
+        "type": "boolean",
+        "default": true
+      },
+      "steamHeadSensor": {
+        "title": "Show steam head temperature",
+        "type": "boolean",
+        "default": false
+      },
+      "pollInterval": {
+        "title": "Status check interval (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 20
+      }
+    }
+  },
+  "layout": [
+    "name",
+    "email",
+    "password",
+    "accessoryType",
+    "defaultProgram",
+    "programSwitches",
+    "roomTemperatureSensor",
+    "steamHeadSensor",
+    {
+      "type": "fieldset",
+      "title": "Advanced",
+      "expandable": true,
+      "items": ["modelNumber", "pollInterval"]
+    }
+  ]
+}
