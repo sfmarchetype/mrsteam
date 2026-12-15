@@ -78,9 +78,10 @@ test('allow-list and hard caps', () => {
   const limits = { minutesMax: 60, temperatureMin: 700, temperatureMax: 830 };
   assert.throws(() => checkWrite(L.STEAM, 2, limits), WriteRefused);
   assert.throws(() => checkWrite(L.MINUTES, 61, { ...limits, minutesMax: 99 }), WriteRefused);
-  assert.throws(() => checkWrite(L.TARGET_TEMPERATURE, 840, { ...limits, temperatureMax: 900 }), WriteRefused);
+  assert.throws(() => checkWrite(L.TARGET_TEMPERATURE, 890, { ...limits, temperatureMax: 900 }), WriteRefused); // above the 120 °F hard cap
+  assert.throws(() => checkWrite(L.TARGET_TEMPERATURE, 840, limits), WriteRefused); // above the ceiling in force
   assert.throws(() => checkWrite(0x0107, 1, limits), WriteRefused);
-  assert.equal(checkWrite(L.TARGET_TEMPERATURE, 830, limits), 2);
+  assert.equal(checkWrite(L.TARGET_TEMPERATURE, 880, { ...limits, temperatureMax: 880 }), 2);
 });
 
 test('module going silent marks the client disconnected', async () => {
