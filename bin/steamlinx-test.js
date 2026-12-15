@@ -23,7 +23,13 @@ const { Intouch2Client, discover, rawToF, fToRaw } = require('../lib/intouch2');
   }
 
   const client = new Intouch2Client({ host, log: { debug() {}, info: console.log, warn: console.warn } });
-  const module = await client.connect();
+  let module;
+  for (let attempt = 1; ; attempt++) {
+    try { module = await client.connect(); break; } catch (err) {
+      if (attempt >= 3) throw err;
+      console.log(`  (${err.message}; trying again)`);
+    }
+  }
   const st = client.status();
   console.log(`\nConnected to "${module.name}" at ${host}`);
   console.log(`  firmware:     ${st.firmware}  (files ${module.files.join(', ')})`);
