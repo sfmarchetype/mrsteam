@@ -90,3 +90,23 @@ test('module going silent marks the client disconnected', async () => {
     assert.ok(await client.waitFor(() => !client.connected, 3000));
   } finally { client.close(); }
 });
+
+test('layout version 2 (MrSteam 90 v8.0) is writable and writes quote version 2', async () => {
+  const { fake, client, done } = await setup({ version: 2 });
+  try {
+    assert.deepEqual(client.versions, { config: 2, status: 2 });
+    assert.equal(client.writable, true);
+    assert.equal(await client.startSession(10, fToRaw(105), ceilings), true);
+    assert.equal(client.status().steamOn, true);
+    await client.stopSession();
+    assert.equal(client.status().steamOn, false);
+  } finally { done(); }
+});
+
+test('an unknown layout version stays read-only', async () => {
+  const { client, done } = await setup({ version: 4 });
+  try {
+    assert.equal(client.writable, false);
+    await assert.rejects(client.startSession(10, fToRaw(105), ceilings), /read-only/);
+  } finally { done(); }
+});

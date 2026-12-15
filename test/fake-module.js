@@ -11,7 +11,8 @@ const { buildPacket, parsePacket } = _wire;
 const enc = (s) => Buffer.from(s, 'latin1');
 
 class FakeModule {
-  constructor({ port = 0, mac = '00005e005301', name = 'Test Steamer', dropFirstChunkEvery = 0 } = {}) {
+  constructor({ port = 0, mac = '00005e005301', name = 'Test Steamer', dropFirstChunkEvery = 0, version = 3 } = {}) {
+    this.version = version;
     this.port = port;
     this.mac = mac;
     this.name = name;
@@ -34,8 +35,8 @@ class FakeModule {
     this.mem[L.PACK_TYPE_AT] = L.PACK_TYPE;
     this.mem.writeUInt16BE(90, L.CORE_ID);
     this.mem[L.CORE_REVISION] = 11;
-    this.mem[L.STRUCTURE_VERSIONS_AT] = 3;
-    this.mem[L.STRUCTURE_VERSIONS_AT + 1] = 3;
+    this.mem[L.STRUCTURE_VERSIONS_AT] = version;
+    this.mem[L.STRUCTURE_VERSIONS_AT + 1] = version;
     this.mem.writeUInt16BE(450, L.ROOM_TEMPERATURE);
   }
 
@@ -66,7 +67,7 @@ class FakeModule {
     const d = p.data;
     if (verb === 'APING') { c.pinged = true; this.sendTo(c, Buffer.concat([enc('APING'), Buffer.from([0])])); return; }
     if (!c.pinged) return; // the module ignores a client until it has answered its ping
-    if (verb === 'SFILE') this.sendTo(c, enc('FILES,MrSt_C03.xml,MrSt_S03.xml'));
+    if (verb === 'SFILE') this.sendTo(c, enc(`FILES,MrSt_C0${this.version}.xml,MrSt_S0${this.version}.xml`));
     else if (verb === 'STATU') {
       this.reads++;
       const start = d.readUInt16BE(6);
@@ -81,6 +82,7 @@ class FakeModule {
       }
     } else if (verb === 'SPACK') {
       const body = d.subarray(8);
+      if (body[1] !== this.version || body[2] !== this.version) return; // wrong versions quoted: ignored
       const address = body.readUInt16BE(3);
       const value = body.subarray(5);
       this.writes.push({ address, value: value.length === 2 ? value.readUInt16BE(0) : value[0] });

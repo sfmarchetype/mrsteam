@@ -55,7 +55,8 @@ Sessions started at the wall control or in the SteamLinx app are shown as they a
 - **Room temperature:** the sensor is in the wall control, and the unit only reports it while steam is running and after someone has pressed a button on the control during that session. Until then the thermostat shows the target temperature.
 - **Safety rules in the code:** only on/off, session length and temperature are ever written; there are hard caps of 60 minutes and 115 °F; a start that can't be completed is turned off again; and "off" is resent until the unit confirms it.
 - **Security:** anything on your network can already control a SteamLinx module without a password. This plugin doesn't change that. Keeping it on a separate IoT network is a good idea.
-- Tested against a simulated module and inside Homebridge 2.5. The protocol itself was verified on a real unit (firmware "MrSteam 90 v11.0") by the Home Assistant integration's author. If your unit reports other structure files, the plugin goes read-only.
+- Supports MrSteam layout versions 2 and 3 (e.g. firmware "MrSteam 90 v8.0" and "v11.0"), which are identical at every address this plugin uses. Other versions go read-only.
+- Tested against a simulated module and inside Homebridge 2.5. The protocol itself was verified on a real unit (firmware "MrSteam 90 v11.0") by the Home Assistant integration's author.
 
 ## License
 
