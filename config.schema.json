@@ -2,87 +2,71 @@
   "pluginAlias": "MrSteam",
   "pluginType": "platform",
   "singular": true,
-  "headerDisplay": "Unofficial plugin for Mr. Steam iSteamX generators. It signs in to Mr. Steam's cloud with your Mr. Steam app login (there is no local control). Only start steam remotely when you know the room is empty and the door is closed.",
-  "footerDisplay": "Each status check briefly takes the wall control off the cloud for a couple of seconds (the steam itself isn't affected), so keep the poll interval at 60 seconds or more.",
+  "headerDisplay": "Unofficial plugin for Mr. Steam steam showers with a SteamLinx module. It talks to the module directly on your home network; no Mr. Steam account is needed. Only start steam remotely when you know the room is empty and the door is closed.",
+  "footerDisplay": "With a TempoFlex wall control, Mr. Steam's own rule applies to remote starts: the steam warms the room for 10 minutes and stops unless someone presses a button on the control. After an untouched warm-up the unit refuses remote starts for 30 minutes.",
   "schema": {
     "type": "object",
     "properties": {
       "name": {
         "title": "Name",
         "type": "string",
-        "default": "Mr. Steam",
+        "default": "Steam Shower",
         "required": true
       },
-      "email": {
-        "title": "Mr. Steam app email",
+      "host": {
+        "title": "SteamLinx module IP address",
         "type": "string",
-        "format": "email",
-        "required": true
+        "placeholder": "found automatically",
+        "description": "Leave blank to find it automatically. If that fails, look in your router for a device named intouch2…, and give it a fixed IP address."
       },
-      "password": {
-        "title": "Mr. Steam app password",
-        "type": "string",
-        "required": true,
-        "x-schema-form": { "type": "password" }
+      "defaultMinutes": {
+        "title": "Session length (minutes)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 2,
+        "maximum": 60,
+        "description": "Used when you start steam from Home. You can change it per session in the Home app."
       },
-      "modelNumber": {
-        "title": "Model number",
-        "type": "string",
-        "default": "SU-70",
-        "description": "Used to find your generator on the account. Leave as SU-70 unless no generator is found."
+      "defaultTemperatureF": {
+        "title": "Steam temperature (°F)",
+        "type": "integer",
+        "default": 110,
+        "minimum": 80,
+        "maximum": 115
       },
-      "accessoryType": {
-        "title": "Show steam in Home as",
-        "type": "string",
-        "default": "shower",
-        "oneOf": [
-          { "title": "Shower (shows time remaining)", "enum": ["shower"] },
-          { "title": "Switch", "enum": ["switch"] }
-        ]
+      "maxMinutes": {
+        "title": "Longest session Home may set (minutes)",
+        "type": "integer",
+        "default": 15,
+        "minimum": 2,
+        "maximum": 60,
+        "description": "Mr. Steam's manual advises 10 to 15 minutes until you know how your body reacts. Never more than 60."
       },
-      "defaultProgram": {
-        "title": "Program to start with",
-        "type": "string",
-        "placeholder": "default",
-        "description": "Name of a program saved in the Mr. Steam app (e.g. default or 25@45). Blank uses the last-selected program."
+      "maxTemperatureF": {
+        "title": "Highest temperature Home may set (°F)",
+        "type": "integer",
+        "default": 110,
+        "minimum": 80,
+        "maximum": 115,
+        "description": "Never more than 115 °F; the unit alarms at 120 °F."
       },
-      "programSwitches": {
-        "title": "Add a switch for each saved program",
-        "type": "boolean",
-        "default": false
-      },
-      "roomTemperatureSensor": {
-        "title": "Show steam room temperature",
+      "thermostat": {
+        "title": "Show a temperature control in Home",
         "type": "boolean",
         "default": true
-      },
-      "steamHeadSensor": {
-        "title": "Show steam head temperature",
-        "type": "boolean",
-        "default": false
-      },
-      "pollInterval": {
-        "title": "Status check interval (seconds)",
-        "type": "integer",
-        "default": 60,
-        "minimum": 20
       }
     }
   },
   "layout": [
     "name",
-    "email",
-    "password",
-    "accessoryType",
-    "defaultProgram",
-    "programSwitches",
-    "roomTemperatureSensor",
-    "steamHeadSensor",
+    "host",
+    "defaultMinutes",
+    "defaultTemperatureF",
     {
       "type": "fieldset",
-      "title": "Advanced",
+      "title": "Limits and options",
       "expandable": true,
-      "items": ["modelNumber", "pollInterval"]
+      "items": ["maxMinutes", "maxTemperatureF", "thermostat"]
     }
   ]
 }

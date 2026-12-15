@@ -1,8 +1,9 @@
 MIT License
 
 Copyright (c) 2026 Mark Crumpacker
-Portions (Mr. Steam cloud protocol and decoding) Copyright (c) 2026 Darren Challis,
-from https://github.com/pedantique/mrsteam-homeassistant, used under the MIT License.
+Portions (SteamLinx / Gecko in.touch2 protocol and byte layout) Copyright (c) 2026
+Peter Dennis Bartok, from https://github.com/pdb0102/ha-mrsteam-local, used under
+the MIT License.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

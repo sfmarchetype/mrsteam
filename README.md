@@ -1,66 +1,62 @@
 # homebridge-mrsteam
 
-Unofficial Homebridge plugin for **Mr. Steam iSteamX** steam generators. Your steam shower shows up in Apple Home, so you can control it with Siri, scenes and automations instead of the Mr. Steam app.
+Unofficial Homebridge plugin for **Mr. Steam steam showers with a SteamLinx module** (the ones the SteamLinx app controls). It talks to the module directly on your home network, so it needs no cloud and no Mr. Steam account, and it responds in about a second.
 
-> **Safety.** A steam generator is a powerful appliance. Only start it remotely or from an automation when you know the room is empty and the door is closed.
+> **Safety.** A steam generator is a powerful appliance. Only start it remotely or from an automation when you know the room is empty and the door is closed. Mr. Steam's manual advises keeping sessions to 10–15 minutes until you know how your body reacts.
 
-Not affiliated with Mr. Steam / Feel Good Inc. The cloud protocol was worked out by Darren Challis for his MIT-licensed [Home Assistant integration](https://github.com/pedantique/mrsteam-homeassistant); this plugin is a Homebridge port of that work.
+Not affiliated with Mr. Steam or Gecko Alliance. The SteamLinx protocol and byte layout were worked out by Peter Dennis Bartok for his MIT-licensed [Home Assistant integration](https://github.com/pdb0102/ha-mrsteam-local); this plugin is a Homebridge port of that work.
 
 ## What you get in Home
 
 | In Home | What it does |
 |---|---|
-| **Steam** (shower tile, or a switch if you prefer) | Start/stop steam. As a shower tile it shows the time remaining. |
-| **Steam Room** temperature | Steam room air temperature, the same reading the wall control shows. |
-| **Steam Head** temperature *(optional)* | Steam outlet temperature, about 100 °C while steaming. |
-| **Program switches** *(optional)* | One switch per program saved in the Mr. Steam app ("Steam Default", "Steam 25 min 45 degrees", …). Turning one on starts steam with that program. |
+| **Steam** (shower tile) | Start and stop steam. Shows the time left, and its settings let you pick the session length. |
+| **Steam Temperature** (thermostat tile) | Set the steam temperature. Switching it to Heat also starts steam. It shows the room temperature once the wall control reports it (see below). |
 
-Siri: "Hey Siri, turn on the steam."
+Siri examples: "Turn on the steam", "Set the steam temperature to 108 degrees".
 
 ## Install
 
-Needs Homebridge 1.8+ or 2.x and Node 18+.
+In the Homebridge UI, open **Terminal** (top-right menu) and run:
+```
+npm install --prefix /var/lib/homebridge https://github.com/sfmarchetype/mrsteam/archive/refs/heads/main.tar.gz
+```
+Then open **Plugins → Mr. Steam (SteamLinx, local) → Settings**, check the defaults, save, and restart Homebridge. Run the same command again later to update.
 
-1. In the Homebridge UI open **Terminal** (top-right menu) and run:
-   ```
-   npm install --prefix /var/lib/homebridge https://github.com/sfmarchetype/mrsteam/archive/refs/heads/main.tar.gz
-   ```
-   Run the same command again later to update.
-2. Go to **Plugins → Mr. Steam (iSteamX) → Settings**, enter the email and password you use in the Mr. Steam app, then save and restart Homebridge.
+Turning on **child bridge** in the plugin's Bridge Settings is recommended. Then add that bridge in the Home app with its own QR code from the Homebridge status page.
 
-### Check your login first (optional)
+### Finding the module
 
-From that same terminal:
+Leave **IP address** blank and the plugin looks for the module on the network. If that doesn't find it (for example, because the module is on a separate IoT network), look in your router for a device named `intouch2…`, give it a fixed IP address, and enter that address in the settings. Homebridge must be able to reach it on **UDP port 10022**.
+
+To check from the Homebridge terminal:
 ```
 cd /var/lib/homebridge/node_modules/homebridge-mrsteam
-MRSTEAM_EMAIL=you@example.com node bin/mrsteam-test.js
+node bin/steamlinx-test.js            # finds the module and shows its status
+node bin/steamlinx-test.js 10.10.0.50 # or use a specific address
 ```
-It asks for your password, then lists your generator, its status, and the saved programs. Add `--start` or `--stop` to send a command.
 
 ## Settings
 
 | Setting | Default | Notes |
 |---|---|---|
-| Show steam in Home as | Shower | "Shower" shows a countdown; "Switch" is simpler. |
-| Program to start with | blank | A program name from the app (`default`, `25@45`…). Blank uses whichever was last selected. |
-| Program switches | off | One switch per saved program. |
-| Steam room temperature | on | |
-| Steam head temperature | off | |
-| Model number | SU-70 | Change it only if no generator is found. |
-| Status check interval | 60 s | Minimum 20 s. See below. |
+| IP address | blank | Blank means find it automatically. |
+| Session length | 15 min | Used for starts from Home; you can change it per session in Home. |
+| Steam temperature | 110 °F | The unit's own factory setting. |
+| Longest session Home may set | 15 min | Never more than 60. |
+| Highest temperature Home may set | 110 °F | Never more than 115 °F (the unit alarms at 120 °F). |
+| Temperature control | on | Shows the thermostat tile. |
 
-## How it works, and the one caveat
+Sessions started at the wall control or in the SteamLinx app are shown as they are, and Home can stop them.
 
-There is no local control on these units, so the plugin signs in to Mr. Steam's cloud just as the app does (AWS Cognito, then AWS IoT device shadows). Your password goes only to Mr. Steam's login service and is kept in your Homebridge config.
+## Good to know
 
-Each status check connects briefly as the generator itself, which knocks the **wall control off the cloud for about 2 seconds**. Steaming and local control are unaffected. That's why the interval defaults to 60 s. Commands use a separate connection and don't disturb the wall control. After a command, Home updates right away and the plugin confirms the real state about 15 seconds later.
-
-## Rough edges
-
-- Tested against a simulated cloud and inside Homebridge 2.5, not yet against a real unit.
-- Temperature decoding comes from the Home Assistant integration, where it was checked against a live wall control.
-- If Mr. Steam changes its cloud, the plugin may stop working until it's updated.
+- **TempoFlex wall controls:** Mr. Steam's own rule is that a remote start only warms the room for 10 minutes, then stops unless someone presses a button on the control. After an untouched warm-up, the unit refuses remote starts for 30 minutes. The plugin reports that refusal in the log.
+- **Room temperature:** the sensor is in the wall control, and the unit only reports it while steam is running and after someone has pressed a button on the control during that session. Until then the thermostat shows the target temperature.
+- **Safety rules in the code:** only on/off, session length and temperature are ever written; there are hard caps of 60 minutes and 115 °F; a start that can't be completed is turned off again; and "off" is resent until the unit confirms it.
+- **Security:** anything on your network can already control a SteamLinx module without a password. This plugin doesn't change that. Keeping it on a separate IoT network is a good idea.
+- Tested against a simulated module and inside Homebridge 2.5. The protocol itself was verified on a real unit (firmware "MrSteam 90 v11.0") by the Home Assistant integration's author. If your unit reports other structure files, the plugin goes read-only.
 
 ## License
 
-MIT. Includes protocol details from mrsteam-homeassistant © 2026 Darren Challis (MIT).
+MIT. Includes the SteamLinx protocol and layout from ha-mrsteam-local © 2026 Peter Dennis Bartok (MIT).
