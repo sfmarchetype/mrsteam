@@ -1,7 +1,7 @@
 {
   "name": "homebridge-mrsteam",
   "displayName": "Mr. Steam (SteamLinx, local)",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Unofficial Homebridge plugin for Mr. Steam steam showers with a SteamLinx module. Talks to the module on your home network: no cloud, no account.",
   "main": "index.js",
   "bin": {
