@@ -32,7 +32,7 @@
         "type": "integer",
         "default": 110,
         "minimum": 80,
-        "maximum": 115
+        "maximum": 120
       },
       "maxMinutes": {
         "title": "Longest session Home may set (minutes)",
@@ -47,8 +47,8 @@
         "type": "integer",
         "default": 110,
         "minimum": 80,
-        "maximum": 115,
-        "description": "Never more than 115 °F; the unit alarms at 120 °F."
+        "maximum": 120,
+        "description": "Up to 120 °F, the top of Mr. Steam's range, and never above the maximum your unit reports."
       },
       "thermostat": {
         "title": "Show a temperature control in Home",

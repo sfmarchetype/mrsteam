@@ -44,7 +44,7 @@ node bin/steamlinx-test.js 10.10.0.50 # or use a specific address
 | Session length | 15 min | Used for starts from Home; you can change it per session in Home. |
 | Steam temperature | 110 °F | The unit's own factory setting. |
 | Longest session Home may set | 15 min | Never more than 60. |
-| Highest temperature Home may set | 110 °F | Never more than 115 °F (the unit alarms at 120 °F). |
+| Highest temperature Home may set | 110 °F | Up to 120 °F, and never above your unit's own maximum. |
 | Temperature control | on | Shows the thermostat tile. |
 
 Sessions started at the wall control or in the SteamLinx app are shown as they are, and Home can stop them.
@@ -53,7 +53,7 @@ Sessions started at the wall control or in the SteamLinx app are shown as they a
 
 - **TempoFlex wall controls:** Mr. Steam's own rule is that a remote start only warms the room for 10 minutes, then stops unless someone presses a button on the control. After an untouched warm-up, the unit refuses remote starts for 30 minutes. The plugin reports that refusal in the log.
 - **Room temperature:** the sensor is in the wall control, and the unit only reports it while steam is running and after someone has pressed a button on the control during that session. Until then the thermostat shows the target temperature.
-- **Safety rules in the code:** only on/off, session length and temperature are ever written; there are hard caps of 60 minutes and 115 °F; a start that can't be completed is turned off again; and "off" is resent until the unit confirms it.
+- **Safety rules in the code:** only on/off, session length and temperature are ever written; there are hard caps of 60 minutes and 120 °F (and the unit's own limits); a start that can't be completed is turned off again; and "off" is resent until the unit confirms it.
 - **Security:** anything on your network can already control a SteamLinx module without a password. This plugin doesn't change that. Keeping it on a separate IoT network is a good idea.
 - Supports MrSteam layout versions 2 and 3 (e.g. firmware "MrSteam 90 v8.0" and "v11.0"), which are identical at every address this plugin uses. Other versions go read-only.
 - Tested against a simulated module and inside Homebridge 2.5. The protocol itself was verified on a real unit (firmware "MrSteam 90 v11.0") by the Home Assistant integration's author.
